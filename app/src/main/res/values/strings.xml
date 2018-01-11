@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Smart Karshak</string>
+    <string name="settings_name">Smart Karshak - Settings</string>
+    <string name="UpdateUrl">"192.168.1.1"</string>
+    <string name="usrSettings">"User Settings"</string>
+    <string name="sysSettings">"System Settings"</string>
+    <string name="aboutapp">"About"</string>
+</resources>
