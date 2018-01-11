@@ -37,31 +37,58 @@ public class Client extends AsyncTask<Void, Void, Void> {
 	protected Void doInBackground(Void... arg0) {
 
 		Socket socket = null;
-
+		InetAddress[] desttmp;
+		int numofAddr,retrycnt=0,cnttemp;
+		boolean gotIPV6Adress=false;
 		try {
 			if(destType.equals("Local"))
 				socket = new Socket(dstAddress,dstPort);
 			else {
-				Inet6Address dest = (Inet6Address) InetAddress.getByName(dstAddress);
-				String dest1 = dest.toString();
-				socket = new Socket(dest, dstPort);
+				while(true)		//in this loop it tries IPV6 address till it gets or number of retry
+				{				//counts expires.  if it dont get IPV6 it exits further actions.
+					desttmp = Inet6Address.getAllByName(dstAddress);
+					numofAddr = desttmp.length;
+					 for(cnttemp = 0;cnttemp<numofAddr;cnttemp++)
+					 {
+						 if(desttmp[cnttemp] instanceof Inet6Address)
+						 {
+							gotIPV6Adress =true;
+					 		break;
+						 }
+					 }
+					 if((retrycnt++>10)||(gotIPV6Adress))
+					 	break;
+				}
+				if(gotIPV6Adress) {
+					Inet6Address dest = (Inet6Address)desttmp[cnttemp];
+					socket = new Socket(dest, dstPort);
+				}
 			}
+			if(socket!=null)
+			{
 
-			ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream(
-					1024);
-			byte[] buffer = new byte[1024];
+				ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream(
+						1024);
+				byte[] buffer = new byte[1024];
 
-			int bytesRead;
-			OutputStream outputStream = socket.getOutputStream();
-			InputStream inputStream = socket.getInputStream();
+				int bytesRead;
+				OutputStream outputStream = socket.getOutputStream();
+				InputStream inputStream = socket.getInputStream();
 
-			outputStream.write(reqString.getBytes());
+				outputStream.write(reqString.getBytes());
 
 			/*
 			 * notice: inputStream.read() will block if no data return
 			 */
-			while ((bytesRead = inputStream.read(buffer)) == -1);
+				while ((bytesRead = inputStream.read(buffer)) == -1);
 				response = new String(buffer);
+
+			}
+			else
+			{
+				response = "Network Error";
+			}
+
 		} catch (UnknownHostException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
