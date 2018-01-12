@@ -55,7 +55,7 @@ public class SettingsActivitySystem extends AppCompatActivity implements TaskDel
         finish();
         return true;
     }
-    public boolean btnSave_OnClick(View v)
+    public void btnSave_OnClick(View v)
     {
         SharedPreferences.Editor editor = sharedPref.edit();
         editor.putString("StatPass",etxtStatPass.getText().toString());
@@ -65,7 +65,7 @@ public class SettingsActivitySystem extends AppCompatActivity implements TaskDel
         editor.commit();
         Toast.makeText(getApplicationContext(),"Settings successfully Saved",Toast.LENGTH_LONG).show();
         finish();
-        return true;
+      //  return true;
     }
 
     private void UpdateScreen()

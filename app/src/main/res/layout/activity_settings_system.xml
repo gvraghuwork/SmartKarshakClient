@@ -20,6 +20,7 @@
             android:text="Status Password"
             android:textAlignment="textEnd"
             android:textColor="#000000"
+            android:labelFor="@id/etxtStatPass"
             android:textStyle="bold" />
 
         <TextView
@@ -33,6 +34,7 @@
             android:text="Control Password"
             android:textAlignment="textEnd"
             android:textColor="#000000"
+            android:labelFor="@id/etxtConPass"
             android:textStyle="bold" />
 
         <TextView
@@ -45,6 +47,7 @@
             android:text="Primary Domain"
             android:textAlignment="textEnd"
             android:textColor="#000000"
+            android:labelFor="@id/etxtPrimDomain"
             android:textStyle="bold" />
 
         <TextView
@@ -57,6 +60,7 @@
             android:text="Secondary Domain"
             android:textAlignment="textEnd"
             android:textColor="#000000"
+            android:labelFor="@id/etxtSecDomain"
             android:textStyle="bold" />
 
 

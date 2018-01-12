@@ -58,7 +58,14 @@ public class SmartKarshak extends Service implements TaskDelegate {
     TimerTask serviceTimerTask = new TimerTask() {
         @Override
         public void run() {
-            wakeLock.acquire(5000);
+            if(wakeLock!=null) {
+               try {
+                   wakeLock.acquire(5000);
+               }catch (Exception e)
+               {
+
+               }
+            }
             JSONObject jsonrefresh = new JSONObject();
             MotUrl = sharedPrefSys.getString("SecDomain","");
             MotUrl += ".";
@@ -85,6 +92,14 @@ public class SmartKarshak extends Service implements TaskDelegate {
     }
     private void StartMotor()
     {
+        if(wakeLock!=null) {
+            try {
+                wakeLock.acquire(5000);
+            }catch (Exception e)
+            {
+
+            }
+        }
         JSONObject jsonControl = new JSONObject();
         MotUrl = sharedPrefSys.getString("SecDomain","");
         MotUrl += ".";
@@ -121,7 +136,13 @@ public class SmartKarshak extends Service implements TaskDelegate {
         startForeground(1234, notification);
         NotRing = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
         pwrmngr = (PowerManager) getSystemService(Context.POWER_SERVICE);//.getSystemService(Context.POWER_SERVICE);
-        wakeLock = pwrmngr.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK|PowerManager.ACQUIRE_CAUSES_WAKEUP,"Service WakeLock");
+        try {
+            wakeLock = pwrmngr.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK|PowerManager.ACQUIRE_CAUSES_WAKEUP,"Service WakeLock");
+        }catch (Exception e)
+        {
+
+        }
+
         AutoStartTrigFlag = false;
         netfailcnt = netokcnt =0;
         return START_STICKY;
@@ -234,7 +255,8 @@ public class SmartKarshak extends Service implements TaskDelegate {
 
         if(wakeLock!= null) {
             try {
-                wakeLock.release();
+                if(wakeLock.isHeld())
+                    wakeLock.release() ;
             }
             catch (Exception e)
             {
@@ -252,6 +274,11 @@ public class SmartKarshak extends Service implements TaskDelegate {
         NotificationManager smrtKarNotMgr = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         smrtKarNot.setSound(NotRing);
         smrtKarNot.setVibrate(VibDur);
-        smrtKarNotMgr.notify(0,smrtKarNot.build());
+        try {
+            smrtKarNotMgr.notify(0, smrtKarNot.build());
+        }catch (Exception e)
+        {
+
+        }
     }
 }

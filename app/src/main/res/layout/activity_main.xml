@@ -42,6 +42,7 @@
         android:adjustViewBounds="true"
         android:cropToPadding="false"
         android:maxHeight="@dimen/abc_action_bar_progress_bar_size"
+        android:contentDescription="@string/Image_PhA"
         android:src="@drawable/ledoff" />
 
     <ImageView
@@ -53,6 +54,7 @@
         android:layout_marginTop="31dp"
         android:adjustViewBounds="true"
         android:maxHeight="@dimen/abc_action_bar_progress_bar_size"
+        android:contentDescription="@string/Image_PhB"
         android:src="@drawable/ledoff" />
 
     <ImageView
@@ -64,6 +66,7 @@
         android:layout_toEndOf="@+id/btnRefresh"
         android:adjustViewBounds="true"
         android:maxHeight="@dimen/abc_action_bar_progress_bar_size"
+        android:contentDescription="@string/Image_PhC"
         android:src="@drawable/ledoff" />
 
     <TextView

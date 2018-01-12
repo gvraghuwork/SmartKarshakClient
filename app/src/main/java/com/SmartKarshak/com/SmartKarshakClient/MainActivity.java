@@ -91,7 +91,7 @@ public class MainActivity extends AppCompatActivity implements TaskDelegate {
         super.onResume();
         //  activityTimer.schedule(activityTimerTask,1000,10000);
         sharedPrefSys = getSharedPreferences("SysConf", Context.MODE_PRIVATE);
-        if((sharedPrefSys.getString("PrimDomain","")!="")||(sharedPrefSys.getString("SecDomain","")!=""))
+        if((!sharedPrefSys.getString("PrimDomain","").equals(""))||(!sharedPrefSys.getString("SecDomain","").equals("")))
             appInit();
         else
             Toast.makeText(getApplicationContext(),"Please configure the system settings..",Toast.LENGTH_LONG).show();
@@ -176,7 +176,6 @@ public class MainActivity extends AppCompatActivity implements TaskDelegate {
 
     public void btnRefresh(View view)
     {
-
         Client myClient = new Client(MotUrl,portnum,statusReq,this);
         myClient.execute();
         dialog.show();
