@@ -75,8 +75,46 @@ public class SmartKarshak extends Service implements TaskDelegate {
 
     MqttAsyncClient SmartKarshakMqttServiceClient;
     String MqttError;
-    TimerTask serviceTimerTask;
+    TimerTask serviceTimerTask = new TimerTask() {
+        @Override
+        public void run() {
 
+            try {
+                wakeLock.acquire();
+            }
+            catch (Exception e)
+            {
+                MqttError = e.toString();
+            }
+            if(MqttSocket)
+            {
+                if(!MqttStatusRecvd)
+                {
+                    OnStatusUpdate(null);
+                }
+
+                try {
+                    MqttMessage message = new MqttMessage(statusReq.getBytes("UTF-8"));
+                    message.setQos(MqttQoS);
+                    SmartKarshakMqttServiceClient.publish(MqttPubTopic,message);
+                    MqttStatusRecvd = false;
+                } catch (MqttException e){
+                    String msg = e.toString();
+                    //        StartMqtt();
+                }catch (Exception e)
+                {
+                    String msg = e.toString();
+                }
+
+            }
+            else
+            {
+                Client myClient = new Client(MotUrl, portnum, statusReq, serviceDelegate);
+                myClient.execute();
+            }
+            AutoStartTrigFlag = true;
+        }
+    };
     private static final String CHANNEL_ID = "SmartKarshakChannel";
     public SmartKarshak() {
 
@@ -136,8 +174,8 @@ public class SmartKarshak extends Service implements TaskDelegate {
             MqttClientID = DevSerialNum + "_AppSrv";
             MqttSubTopic = DevSerialNum + "_Info";
             MqttPubTopic = DevSerialNum + "_Con";
-            MqttUserName = sharedPrefSys.getString("UserName", "SmartKarshak");
-            MqttUserPass = sharedPrefSys.getString("UserPass", "12345");
+            MqttUserName = sharedPrefSys.getString("MqttUserName", "SmartKarshak");
+            MqttUserPass = sharedPrefSys.getString("MqttUserPass", "12345");
             MqttStatusRecvd = false;
             StartMqtt();
         }
@@ -157,7 +195,7 @@ public class SmartKarshak extends Service implements TaskDelegate {
         {
 
         }
-        serviceTimer.scheduleAtFixedRate(serviceTimerTask,1000,10000);
+        serviceTimer.scheduleAtFixedRate(serviceTimerTask,1000,60000);
         mainactivityIntent = new Intent(this, MainActivity.class);
         PendingIntent pendingIntent = PendingIntent.getActivity(this, 1,
                mainactivityIntent, PendingIntent.FLAG_CANCEL_CURRENT);
@@ -224,7 +262,7 @@ public class SmartKarshak extends Service implements TaskDelegate {
 
                             @Override
                             public void onFailure(IMqttToken asyncActionToken, Throwable exception) {
-
+                                String msg = asyncActionToken.toString();
                             }
                         });
 
@@ -235,7 +273,7 @@ public class SmartKarshak extends Service implements TaskDelegate {
 
                 @Override
                 public void onFailure(IMqttToken asyncActionToken, Throwable exception) {
-                    //  Toast.makeText(getApplicationContext(),"Failed to Connect Server",Toast.LENGTH_SHORT).show();
+                      Toast.makeText(getApplicationContext(),"Failed to Connect Server",Toast.LENGTH_SHORT).show();
                 }
             });
             try {
@@ -250,7 +288,23 @@ public class SmartKarshak extends Service implements TaskDelegate {
         } catch (Exception e) {
             String msg = e.toString();
         }
+        try {
+            IMqttToken SubToken = SmartKarshakMqttServiceClient.subscribe(MqttSubTopic, 1);
+            SubToken.setActionCallback(new IMqttActionListener() {
+                @Override
+                public void onSuccess(IMqttToken asyncActionToken) {
+                    Toast.makeText(getApplicationContext(),"Subscribed ....",Toast.LENGTH_SHORT).show();
+                }
 
+                @Override
+                public void onFailure(IMqttToken asyncActionToken, Throwable exception) {
+                    String msg = asyncActionToken.toString();
+                }
+            });
+
+        } catch (Exception e) {
+            String msg = e.toString();
+        }
         try {
             SmartKarshakMqttServiceClient.setCallback(new MqttCallbackExtended() {
                 @Override
@@ -278,47 +332,6 @@ public class SmartKarshak extends Service implements TaskDelegate {
         } catch (Exception e) {
             String msg = e.toString();
         }
-        serviceTimerTask = new TimerTask() {
-            @Override
-            public void run() {
-
-                try {
-                    wakeLock.acquire();
-                }
-                catch (Exception e)
-                {
-                    MqttError = e.toString();
-                }
-                if(MqttSocket)
-                {
-                    if(!MqttStatusRecvd)
-                    {
-                        OnStatusUpdate(null);
-                    }
-
-                    try {
-                        MqttMessage message = new MqttMessage(statusReq.getBytes("UTF-8"));
-                        message.setQos(MqttQoS);
-                        SmartKarshakMqttServiceClient.publish(MqttPubTopic,message);
-                        MqttStatusRecvd = false;
-                    } catch (MqttException e){
-                        String msg = e.toString();
-                        StartMqtt();
-                    }catch (Exception e)
-                    {
-                        String msg = e.toString();
-                    }
-
-                }
-                else
-                {
-                    Client myClient = new Client(MotUrl, portnum, statusReq, serviceDelegate);
-                    myClient.execute();
-                }
-                AutoStartTrigFlag = true;
-            }
-        };
-
     }
 
    @Override

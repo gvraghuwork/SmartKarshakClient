@@ -106,7 +106,7 @@ public class MainActivity extends AppCompatActivity implements TaskDelegate {
         }
         else {
             if((sharedPrefSys.getString("Prim_Server","").equals(""))||
-                    (sharedPrefSys.getString("SecDomain","").equals("")))
+                    (sharedPrefSys.getString("Sec_PortNo","").equals("")))
             {
                 Toast.makeText(getApplicationContext(),"Please Configure the app...",Toast.LENGTH_LONG).show();
                 Intent settingsIntent = new Intent(this,SettingsActivitySystem.class);
