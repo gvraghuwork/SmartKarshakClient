@@ -18,6 +18,14 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import org.eclipse.paho.android.service.MqttAndroidClient;
+import org.eclipse.paho.client.mqttv3.IMqttActionListener;
+import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
+import org.eclipse.paho.client.mqttv3.IMqttToken;
+import org.eclipse.paho.client.mqttv3.MqttCallbackExtended;
+import org.eclipse.paho.client.mqttv3.MqttConnectOptions;
+import org.eclipse.paho.client.mqttv3.MqttException;
+import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.json.JSONObject;
 
 import java.util.Timer;
@@ -41,6 +49,14 @@ public class MainActivity extends AppCompatActivity implements TaskDelegate {
     Switch swMotor;
     TextView txtVStatus;
     CheckBox chkBox_AutoEn;
+
+    String MqttServer, MqttServerUrl, MqttUserName, MqttUserPass, MqttClientID,
+            MqttSubTopic,MqttPubTopic,DevSerialNum,TCPPortNum;
+
+    Integer MqttQoS;
+    Boolean MqttSocket,MqttStatusRecvd;
+
+    MqttAndroidClient SmartKarshakMqttClient;
 
     public ProgressDialog dialog = null;
     SharedPreferences sharedPrefSys,sharedPrefUser;
@@ -67,21 +83,45 @@ public class MainActivity extends AppCompatActivity implements TaskDelegate {
 
         sharedPrefSys = getSharedPreferences("SysConf", Context.MODE_PRIVATE);
         sharedPrefUser = getSharedPreferences("UserConf",Context.MODE_PRIVATE);
-        if((sharedPrefSys.getString("PrimDomain","").equals(""))||
-                (sharedPrefSys.getString("SecDomain","").equals("")))
+
+        MqttSocket = sharedPrefSys.getBoolean("MqttSocket",true);
+        if(MqttSocket)
         {
-            Toast.makeText(getApplicationContext(),"Please Configure the app...",Toast.LENGTH_LONG).show();
-            Intent settingsIntent = new Intent(this,SettingsActivitySystem.class);
-            startActivity(settingsIntent);
-            settingsIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            try {
-                Thread.sleep(1000);
-            }
-            catch (Exception e)
+            if((sharedPrefSys.getString("Prim_Server","").equals(""))||
+                    (sharedPrefSys.getString("Sec_PortNo","").equals(""))||
+                    (sharedPrefSys.getString("SerialNo","").equals("")))
             {
-               // Toast.makeText(getApplicationContext(),e.toString(),Toast.LENGTH_LONG);
+                Toast.makeText(getApplicationContext(),"Please Configure the app...",Toast.LENGTH_LONG).show();
+                Intent settingsIntent = new Intent(this,SettingsActivitySystem.class);
+                startActivity(settingsIntent);
+                settingsIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                try {
+                    Thread.sleep(1000);
+                }
+                catch (Exception e)
+                {
+                    // Toast.makeText(getApplicationContext(),e.toString(),Toast.LENGTH_LONG);
+                }
             }
         }
+        else {
+            if((sharedPrefSys.getString("Prim_Server","").equals(""))||
+                    (sharedPrefSys.getString("SecDomain","").equals("")))
+            {
+                Toast.makeText(getApplicationContext(),"Please Configure the app...",Toast.LENGTH_LONG).show();
+                Intent settingsIntent = new Intent(this,SettingsActivitySystem.class);
+                startActivity(settingsIntent);
+                settingsIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                try {
+                    Thread.sleep(1000);
+                }
+                catch (Exception e)
+                {
+                    // Toast.makeText(getApplicationContext(),e.toString(),Toast.LENGTH_LONG);
+                }
+            }
+        }
+
    //     mainActionBar = getSupportActionBar();
     //    mainActionBar.setIcon(R.drawable.ic_action_name);
     }
@@ -90,11 +130,20 @@ public class MainActivity extends AppCompatActivity implements TaskDelegate {
     {
         super.onResume();
         //  activityTimer.schedule(activityTimerTask,1000,10000);
-        sharedPrefSys = getSharedPreferences("SysConf", Context.MODE_PRIVATE);
-        if((!sharedPrefSys.getString("PrimDomain","").equals(""))||(!sharedPrefSys.getString("SecDomain","").equals("")))
-            appInit();
-        else
-            Toast.makeText(getApplicationContext(),"Please configure the system settings..",Toast.LENGTH_LONG).show();
+        if(MqttSocket){
+            if ((!sharedPrefSys.getString("Prim_Server", "").equals("")) ||
+                    (!sharedPrefSys.getString("Sec_PortNo", "").equals(""))||
+                    (!sharedPrefSys.getString("SerialNo","").equals("")))
+                appInit();
+            else
+                Toast.makeText(getApplicationContext(), "Please configure the system settings..", Toast.LENGTH_LONG).show();
+        }
+        else {
+            if ((!sharedPrefSys.getString("Prim_Server", "").equals("")) || (!sharedPrefSys.getString("Sec_PortNo", "").equals("")))
+                appInit();
+            else
+                Toast.makeText(getApplicationContext(), "Please configure the system settings..", Toast.LENGTH_LONG).show();
+        }
 
     }
 
@@ -114,9 +163,14 @@ public class MainActivity extends AppCompatActivity implements TaskDelegate {
             activityTimerTask.cancel();
             activityTimer.purge();
             activityTimer.cancel();
-        }catch (Exception e)
-        {
-
+        }catch (Exception e) {
+        }
+        try {
+            SmartKarshakMqttClient.unsubscribe(MqttSubTopic);
+            SmartKarshakMqttClient.close();
+            SmartKarshakMqttClient.disconnect();
+            SmartKarshakMqttClient.unregisterResources();
+        }catch (Exception e){
         }
         super.onPause();
     }
@@ -127,9 +181,14 @@ public class MainActivity extends AppCompatActivity implements TaskDelegate {
             activityTimerTask.cancel();
             activityTimer.purge();
             activityTimer.cancel();
-        }catch (Exception e)
-        {
-
+        }catch (Exception e) {
+        }
+        try {
+            SmartKarshakMqttClient.unsubscribe(MqttSubTopic);
+            SmartKarshakMqttClient.close();
+            SmartKarshakMqttClient.disconnect();
+            SmartKarshakMqttClient.unregisterResources();
+        }catch (Exception e){
         }
         super.onStop();
     }
@@ -140,9 +199,14 @@ public class MainActivity extends AppCompatActivity implements TaskDelegate {
             activityTimerTask.cancel();
             activityTimer.purge();
             activityTimer.cancel();
-        }catch (Exception e)
-        {
-
+        }catch (Exception e) {
+        }
+        try {
+            SmartKarshakMqttClient.unsubscribe(MqttSubTopic);
+            SmartKarshakMqttClient.close();
+            SmartKarshakMqttClient.disconnect();
+            SmartKarshakMqttClient.unregisterResources();
+        }catch (Exception e){
         }
         super.onDestroy();
     }
@@ -176,8 +240,23 @@ public class MainActivity extends AppCompatActivity implements TaskDelegate {
 
     public void btnRefresh(View view)
     {
-        Client myClient = new Client(MotUrl,portnum,statusReq,this);
-        myClient.execute();
+        if(MqttSocket)
+        {
+            try
+            {
+                MqttMessage message = new MqttMessage(statusReq.getBytes("UTF-8"));
+                message.setQos(MqttQoS);
+                SmartKarshakMqttClient.publish(MqttPubTopic,message);
+            }
+            catch (Exception e)
+            {
+                Toast.makeText(getApplicationContext(), "Failed to publish", Toast.LENGTH_SHORT).show();
+            }
+        }
+        else {
+            Client myClient = new Client(MotUrl, portnum, statusReq, this);
+            myClient.execute();
+        }
         dialog.show();
     }
     public void swOnClick(View view)
@@ -185,14 +264,45 @@ public class MainActivity extends AppCompatActivity implements TaskDelegate {
         if(swMotor.isChecked())
         {
             dialog.show();
-            Client myClient = new Client(MotUrl,portnum,MotorOn,this);
-            myClient.execute();
+            if(MqttSocket) {
+                try {
+                    MqttMessage message = new MqttMessage(MotorOn.getBytes("UTF-8"));
+                    message.setQos(MqttQoS);
+                    SmartKarshakMqttClient.publish(MqttPubTopic, message);
+                    MqttStatusRecvd = false;
+                } catch (MqttException e) {
+                    Toast.makeText(getApplicationContext(), "Failed to publish", Toast.LENGTH_SHORT).show();
+                } catch (Exception e){
+
+                }
+            }
+            else
+            {
+                Client myClient = new Client(MotUrl,portnum,MotorOn,this);
+                myClient.execute();
+            }
         }
         else if(!swMotor.isChecked())
         {
             dialog.show();
-            Client myClient = new Client(MotUrl,portnum,MotorOff,this);
-            myClient.execute();
+            if(MqttSocket) {
+                try {
+                    MqttMessage message = new MqttMessage(MotorOff.getBytes("UTF-8"));
+                    message.setQos(MqttQoS);
+                    SmartKarshakMqttClient.publish(MqttPubTopic, message);
+                    MqttStatusRecvd = false;
+                } catch (MqttException e) {
+                    Toast.makeText(getApplicationContext(), "Failed to publish", Toast.LENGTH_SHORT).show();
+                }
+                catch (Exception e){
+
+                }
+            }
+            else
+            {
+                Client myClient = new Client(MotUrl,portnum,MotorOff,this);
+                myClient.execute();
+            }
         }
     }
     public void chkBox_AutoEn_OnClick(View v)
@@ -213,16 +323,54 @@ public class MainActivity extends AppCompatActivity implements TaskDelegate {
     }
     private void appInit()
     {
+        MqttQoS = 1;
+        if(MqttSocket)  //Mqtt Protocol
+        {
+            if ((sharedPrefSys.getString("Prim_Server", "").equals("")) ||
+                    (sharedPrefSys.getString("Sec_PortNo", "").equals(""))||
+                    (sharedPrefSys.getString("SerialNo","").equals(""))) {
+                txtVStatus.setText("Error in Configuration....");
+                txtVStatus.setBackgroundColor(Color.RED);
+            }
+            else {
+                DevSerialNum = sharedPrefSys.getString("SerialNo", "");
+                MqttServer = sharedPrefSys.getString("Prim_Server", "mqtt.smartkarshak.net");
+                TCPPortNum = sharedPrefSys.getString("Sec_PortNo", "1883");
+                MqttServerUrl = "tcp://" + MqttServer + ":" + TCPPortNum;
+                MqttClientID = DevSerialNum + "_AppAct";
+                MqttSubTopic = DevSerialNum + "_Info";
+                MqttPubTopic = DevSerialNum + "_Con";
+                MqttUserName = sharedPrefSys.getString("MqttUserName", "");
+                MqttUserPass = sharedPrefSys.getString("MqttUserPass", "");
+                StartMqtt();
+                StartApp();
+            }
+        }
+        else {
+            if ((sharedPrefSys.getString("Prim_Server", "").equals("")) ||
+                    (sharedPrefSys.getString("Sec_PortNo", "").equals("")))
+            {
+                txtVStatus.setText("Error in Configuration....");
+                txtVStatus.setBackgroundColor(Color.RED);
+            }
+            else
+            {
+                MotUrl = sharedPrefSys.getString("Sec_PortNo", "");
+                MotUrl += ".";
+                MotUrl += sharedPrefSys.getString("Prim_Server", "");
+                portnum = Integer.valueOf(sharedPrefSys.getString("TCPPortNum", "8080"));
+                StartApp();
+            }
+        }
+    }
+    private void StartApp()
+    {
         dialog = new ProgressDialog(this);
         dialog.setProgressStyle(ProgressDialog.STYLE_SPINNER);
         dialog.setMessage("Please Wait while connecting....");
         dialog.setIndeterminate(true);
         dialog.setCanceledOnTouchOutside(false);
 
-        MotUrl = sharedPrefSys.getString("SecDomain","");
-        MotUrl += ".";
-        MotUrl += sharedPrefSys.getString("PrimDomain","");
-        portnum = Integer.valueOf(sharedPrefSys.getString("TCPPortNum","8080"));
         try
         {
             JSONObject jsonrefresh = new JSONObject();
@@ -261,11 +409,35 @@ public class MainActivity extends AppCompatActivity implements TaskDelegate {
             activityTimerTask = new TimerTask() {
                 @Override
                 public void run() {
-                    Client myClient = new Client(MotUrl, portnum, statusReq, taskDelegate);
-                    myClient.execute();
+                    if(MqttSocket)
+                    {
+                        try {
+                            if(!MqttStatusRecvd) {
+                                runOnUiThread(new Runnable() {
+
+                                    @Override
+                                    public void run() {
+                                        txtVStatus.setBackgroundColor(Color.RED);
+                                        txtVStatus.setText("Failed to Connect Motor...");
+                                    }
+
+                                });
+                            }
+                            MqttMessage message = new MqttMessage(statusReq.getBytes("UTF-8"));
+                            SmartKarshakMqttClient.publish(MqttPubTopic,message);
+                            MqttStatusRecvd = false;
+                        }
+                        catch (Exception e) {
+
+                        }
+                    }
+                    else {
+                        Client myClient = new Client(MotUrl, portnum, statusReq, taskDelegate);
+                        myClient.execute();
+                    }
                 }
             };
-            activityTimer.scheduleAtFixedRate(activityTimerTask, 100, 10000);
+            activityTimer.scheduleAtFixedRate(activityTimerTask, 5000, 10000);
         } catch (Exception e) {
          //   Toast.makeText(getApplicationContext(), e.toString(), Toast.LENGTH_LONG);
         }
@@ -281,6 +453,77 @@ public class MainActivity extends AppCompatActivity implements TaskDelegate {
         else
             chkBox_AutoEn.setChecked(false);
         chkBox_AutoEn.setEnabled(true);
+
+    }
+    public void StartMqtt()
+    {
+        SmartKarshakMqttClient = new MqttAndroidClient(this.getApplicationContext(),
+                MqttServerUrl,MqttClientID);
+        MqttConnectOptions mqttOptions = new MqttConnectOptions();
+        mqttOptions.setMqttVersion(MqttConnectOptions.MQTT_VERSION_3_1);
+        mqttOptions.setUserName(MqttUserName);
+        mqttOptions.setPassword(MqttUserPass.toCharArray());
+        mqttOptions.setCleanSession(false);
+
+        MqttStatusRecvd = false;
+
+        try
+        {
+            IMqttToken ConnectToken = SmartKarshakMqttClient.connect(mqttOptions);
+            ConnectToken.setActionCallback(new IMqttActionListener() {
+                @Override
+                public void onSuccess(IMqttToken asyncActionToken) {
+                    Toast.makeText(getApplicationContext(),"Connected to server",Toast.LENGTH_SHORT).show();
+                    try{
+                        IMqttToken SubToken = SmartKarshakMqttClient.subscribe(MqttSubTopic,1);
+                        SubToken.setActionCallback(new IMqttActionListener() {
+                            @Override
+                            public void onSuccess(IMqttToken asyncActionToken) {
+                                Toast.makeText(getApplicationContext(),"Subscribed to Topic...",Toast.LENGTH_SHORT).show();
+                            }
+
+                            @Override
+                            public void onFailure(IMqttToken asyncActionToken, Throwable exception) {
+                                Toast.makeText(getApplicationContext(),"Failed to Subscribe...",Toast.LENGTH_SHORT).show();
+                            }
+                        });
+                    } catch (Exception e){
+
+                    }
+                }
+
+                @Override
+                public void onFailure(IMqttToken asyncActionToken, Throwable exception) {
+                    Toast.makeText(getApplicationContext(),"Failed to Connect Server",Toast.LENGTH_SHORT).show();
+                }
+            });
+        }catch (Exception e){
+
+        }
+
+        SmartKarshakMqttClient.setCallback(new MqttCallbackExtended() {
+            @Override
+            public void connectComplete(boolean reconnect, String serverURI) {
+
+            }
+
+            @Override
+            public void connectionLost(Throwable cause) {
+                //    txtVStatus.setBackgroundColor(Color.RED);
+                //    txtVStatus.setText("Failed to Connect Motor...");
+            }
+
+            @Override
+            public void messageArrived(String topic, MqttMessage message) throws Exception {
+                MqttStatusRecvd = true;
+                OnStatusUpdate(message.toString());
+            }
+
+            @Override
+            public void deliveryComplete(IMqttDeliveryToken token) {
+
+            }
+        });
 
     }
     @Override

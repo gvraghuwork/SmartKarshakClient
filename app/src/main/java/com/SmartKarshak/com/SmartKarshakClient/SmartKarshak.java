@@ -1,6 +1,7 @@
 package com.SmartKarshak.com.SmartKarshakClient;
 
 import android.app.Notification;
+import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
@@ -11,8 +12,20 @@ import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.IBinder;
 import android.os.PowerManager;
+import android.support.annotation.Nullable;
 import android.support.v4.app.NotificationCompat;
+import android.widget.Toast;
 
+import org.eclipse.paho.client.mqttv3.IMqttActionListener;
+import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
+import org.eclipse.paho.client.mqttv3.IMqttToken;
+import org.eclipse.paho.client.mqttv3.MqttAsyncClient;
+import org.eclipse.paho.client.mqttv3.MqttCallbackExtended;
+import org.eclipse.paho.client.mqttv3.MqttConnectOptions;
+import org.eclipse.paho.client.mqttv3.MqttException;
+import org.eclipse.paho.client.mqttv3.MqttMessage;
+import org.eclipse.paho.client.mqttv3.MqttSecurityException;
+import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
 import org.json.JSONObject;
 
 import java.util.Timer;
@@ -55,38 +68,16 @@ public class SmartKarshak extends Service implements TaskDelegate {
     long[] VibDur = {500,500,500,500,1000,500,1000,1000};
     boolean AutoStartTrigFlag;
  //   Intent smrtKarNotIntent;
-    TimerTask serviceTimerTask = new TimerTask() {
-        @Override
-        public void run() {
-            if(wakeLock!=null) {
-               try {
-                   wakeLock.acquire(5000);
-               }catch (Exception e)
-               {
+ String MqttServer, MqttServerUrl, MqttUserName, MqttUserPass, MqttClientID,
+         MqttSubTopic,MqttPubTopic,DevSerialNum,TCPPortNum;
+    Integer MqttQoS = 1;
+    Boolean MqttSocket,MqttStatusRecvd;
 
-               }
-            }
-            JSONObject jsonrefresh = new JSONObject();
-            MotUrl = sharedPrefSys.getString("SecDomain","");
-            MotUrl += ".";
-            MotUrl += sharedPrefSys.getString("PrimDomain","");
-            portnum = Integer.valueOf(sharedPrefSys.getString("TCPPortNum","8080"));
-            try
-            {
-                jsonrefresh.put("ReqType","Status");
-                jsonrefresh.put("StatPass",sharedPrefSys.getString("StatPass","1234"));
+    MqttAsyncClient SmartKarshakMqttServiceClient;
+    String MqttError;
+    TimerTask serviceTimerTask;
 
-            }catch (Exception e)
-            {
-
-            }
-            statusReq = jsonrefresh.toString();
-            Client myClient = new Client(MotUrl,portnum,statusReq,serviceDelegate);
-            myClient.execute();
-            AutoStartTrigFlag = true;
-        }
-    };
-
+    private static final String CHANNEL_ID = "SmartKarshakChannel";
     public SmartKarshak() {
 
     }
@@ -101,9 +92,7 @@ public class SmartKarshak extends Service implements TaskDelegate {
             }
         }
         JSONObject jsonControl = new JSONObject();
-        MotUrl = sharedPrefSys.getString("SecDomain","");
-        MotUrl += ".";
-        MotUrl += sharedPrefSys.getString("PrimDomain","");
+
         portnum = Integer.valueOf(sharedPrefSys.getString("TCPPortNum","8080"));
         try {
             jsonControl.put("ReqType", "Control");
@@ -114,9 +103,22 @@ public class SmartKarshak extends Service implements TaskDelegate {
 
         }
         controlReqOn = jsonControl.toString();
-        Client myClient = new Client(MotUrl,portnum,controlReqOn,serviceDelegate);
-        myClient.execute();
+        if(MqttSocket){
+            try {
+                MqttMessage message = new MqttMessage(controlReqOn.getBytes("UTF-8"));
+                message.setQos(MqttQoS);
+                SmartKarshakMqttServiceClient.publish(MqttPubTopic,message);
+                MqttStatusRecvd = false;
+            }catch (Exception e)
+            {
+                String msg = e.toString();
+            }
+        }else {
+            Client myClient = new Client(MotUrl, portnum, controlReqOn, serviceDelegate);
+            myClient.execute();
+        }
     }
+
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         int mStartMode = 1;
@@ -124,15 +126,51 @@ public class SmartKarshak extends Service implements TaskDelegate {
         sharedPrefSys = getSharedPreferences("SysConf", Context.MODE_PRIVATE);
         sharedPrefUser = getSharedPreferences("UserConf",Context.MODE_PRIVATE);
 
-        serviceTimer.scheduleAtFixedRate(serviceTimerTask,1000,60000);
+        MqttSocket = sharedPrefSys.getBoolean("MqttSocket",true);
+        if(MqttSocket)      //Mqtt Method
+        {
+            DevSerialNum = sharedPrefSys.getString("SerialNo", "");
+            MqttServer = sharedPrefSys.getString("Prim_Server", "mqtt.smartkarshak.net");
+            TCPPortNum = sharedPrefSys.getString("Sec_PortNo", "1883");
+            MqttServerUrl = "tcp://" + MqttServer + ":" + TCPPortNum;
+            MqttClientID = DevSerialNum + "_AppSrv";
+            MqttSubTopic = DevSerialNum + "_Info";
+            MqttPubTopic = DevSerialNum + "_Con";
+            MqttUserName = sharedPrefSys.getString("UserName", "SmartKarshak");
+            MqttUserPass = sharedPrefSys.getString("UserPass", "12345");
+            MqttStatusRecvd = false;
+            StartMqtt();
+        }
+        else {
+            MotUrl = sharedPrefSys.getString("Sec_PortNo", "");
+            MotUrl += ".";
+            MotUrl += sharedPrefSys.getString("Prim_Server", "");
+            portnum = Integer.valueOf(sharedPrefSys.getString("TCPPortNum", "8080"));
+        }
+        try
+        {
+            JSONObject jsonrefresh = new JSONObject();
+            jsonrefresh.put("ReqType","Status");
+            jsonrefresh.put("StatPass",sharedPrefSys.getString("StatPass","1234"));
+            statusReq = jsonrefresh.toString();
+        }catch (Exception e)
+        {
+
+        }
+        serviceTimer.scheduleAtFixedRate(serviceTimerTask,1000,10000);
         mainactivityIntent = new Intent(this, MainActivity.class);
         PendingIntent pendingIntent = PendingIntent.getActivity(this, 1,
                mainactivityIntent, PendingIntent.FLAG_CANCEL_CURRENT);
-        Notification notification = new NotificationCompat.Builder(this)
+
+        Notification notification = new NotificationCompat.Builder(this,CHANNEL_ID)
                 .setSmallIcon(R.mipmap.ic_launcher_foreground)
                 .setContentTitle("Smart Karshak")
                 .setContentText("Smart Karshak App")
-                .setContentIntent(pendingIntent).build();
+                .setContentIntent(pendingIntent)
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .setAutoCancel(false).build();
+     //   notification.flags = NotificationCompat.FLAG_FOREGROUND_SERVICE;
+     //   notification.flags = NotificationCompat.FLAG_ONGOING_EVENT;
         startForeground(1234, notification);
         NotRing = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
         pwrmngr = (PowerManager) getSystemService(Context.POWER_SERVICE);//.getSystemService(Context.POWER_SERVICE);
@@ -147,13 +185,143 @@ public class SmartKarshak extends Service implements TaskDelegate {
         netfailcnt = netokcnt =0;
         return START_STICKY;
     }
+
+    @Nullable
     @Override
     public IBinder onBind(Intent intent) {
-        // TODO: Return the communication channel to the service.
-        throw new UnsupportedOperationException("Not yet implemented");
+        return null;
     }
 
-    @Override
+    public void StartMqtt() {
+        try {
+         //   MemoryPersistence persistence = new MemoryPersistence();
+            SmartKarshakMqttServiceClient = new MqttAsyncClient(MqttServerUrl, MqttClientID, new MemoryPersistence());
+        } catch (MqttException e) {
+            String test = e.toString();
+        }
+        MqttConnectOptions mqttOptions = new MqttConnectOptions();
+        mqttOptions.setMqttVersion(MqttConnectOptions.MQTT_VERSION_3_1);
+        mqttOptions.setUserName(MqttUserName);
+        mqttOptions.setPassword(MqttUserPass.toCharArray());
+        mqttOptions.setCleanSession(false);
+        mqttOptions.setAutomaticReconnect(true);
+        // mqttOptions.setKeepAliveInterval(180);
+        MqttStatusRecvd = false;
+
+        try {
+            final IMqttToken ConnectToken = SmartKarshakMqttServiceClient.connect(mqttOptions);
+            ConnectToken.setActionCallback(new IMqttActionListener() {
+                @Override
+                public void onSuccess(IMqttToken asyncActionToken) {
+                    //     Toast.makeText(getApplicationContext(),"Connected to server",Toast.LENGTH_SHORT).show();
+                    try {
+                        IMqttToken SubToken = SmartKarshakMqttServiceClient.subscribe(MqttSubTopic, 1);
+                        SubToken.setActionCallback(new IMqttActionListener() {
+                            @Override
+                            public void onSuccess(IMqttToken asyncActionToken) {
+                                    Toast.makeText(getApplicationContext(),"Subscribed ....",Toast.LENGTH_SHORT).show();
+                            }
+
+                            @Override
+                            public void onFailure(IMqttToken asyncActionToken, Throwable exception) {
+
+                            }
+                        });
+
+                    } catch (Exception e) {
+                        String msg = e.toString();
+                    }
+                }
+
+                @Override
+                public void onFailure(IMqttToken asyncActionToken, Throwable exception) {
+                    //  Toast.makeText(getApplicationContext(),"Failed to Connect Server",Toast.LENGTH_SHORT).show();
+                }
+            });
+            try {
+                ConnectToken.waitForCompletion();
+            } catch (Exception e) {
+                String msg = e.toString();
+            }
+        } catch (MqttSecurityException e) {
+            String msg = e.toString();
+        } catch (MqttException e) {
+            String msg = e.toString();
+        } catch (Exception e) {
+            String msg = e.toString();
+        }
+
+        try {
+            SmartKarshakMqttServiceClient.setCallback(new MqttCallbackExtended() {
+                @Override
+                public void connectComplete(boolean reconnect, String serverURI) {
+
+                }
+
+                @Override
+                public void connectionLost(Throwable cause) {
+                    CurStateNet = NetworkState.NETWORK_FAIL;
+                }
+
+                @Override
+                public void messageArrived(String topic, MqttMessage message) throws Exception {
+                    MqttStatusRecvd = true;
+                    String MqttMsg = message.toString();
+                    OnStatusUpdate(MqttMsg);
+                }
+
+                @Override
+                public void deliveryComplete(IMqttDeliveryToken token) {
+
+                }
+            });
+        } catch (Exception e) {
+            String msg = e.toString();
+        }
+        serviceTimerTask = new TimerTask() {
+            @Override
+            public void run() {
+
+                try {
+                    wakeLock.acquire();
+                }
+                catch (Exception e)
+                {
+                    MqttError = e.toString();
+                }
+                if(MqttSocket)
+                {
+                    if(!MqttStatusRecvd)
+                    {
+                        OnStatusUpdate(null);
+                    }
+
+                    try {
+                        MqttMessage message = new MqttMessage(statusReq.getBytes("UTF-8"));
+                        message.setQos(MqttQoS);
+                        SmartKarshakMqttServiceClient.publish(MqttPubTopic,message);
+                        MqttStatusRecvd = false;
+                    } catch (MqttException e){
+                        String msg = e.toString();
+                        StartMqtt();
+                    }catch (Exception e)
+                    {
+                        String msg = e.toString();
+                    }
+
+                }
+                else
+                {
+                    Client myClient = new Client(MotUrl, portnum, statusReq, serviceDelegate);
+                    myClient.execute();
+                }
+                AutoStartTrigFlag = true;
+            }
+        };
+
+    }
+
+   @Override
     public void OnStatusUpdate(String StatusString) {
 
         try {
@@ -192,7 +360,7 @@ public class SmartKarshak extends Service implements TaskDelegate {
         }
         if((OldStateMot != CurStateMot)||(OldStateNet != CurStateNet))
         {
-            smrtKarNot = new NotificationCompat.Builder(this);
+            smrtKarNot = new NotificationCompat.Builder(this,CHANNEL_ID);
             if((CurStateNet != OldStateNet)&&(CurStateNet.equals(NetworkState.NETWORK_FAIL)))
             {
                 netfailcnt++;
