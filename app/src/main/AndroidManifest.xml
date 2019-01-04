@@ -6,6 +6,7 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.CAMERA" />
 
     <application
         android:allowBackup="true"
@@ -14,7 +15,7 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
         android:fullBackupContent="@xml/backup_descriptor">
-        <activity android:name="com.SmartKarshak.com.SmartKarshakClient.MainActivity">
+        <activity android:name=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
          <!--       <action android:name="android.intent.action.VIEW" />
@@ -27,15 +28,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name="com.SmartKarshak.com.SmartKarshakClient.SettingsActivitySystem" />
-
+        <activity android:name=".SettingsActivitySystem" />
+        <activity android:name=".About" />
+        <activity android:name=".UserSettings"/>
+        <activity android:name=".MotorClass"/>
         <service
-            android:name="com.SmartKarshak.com.SmartKarshakClient.SmartKarshak"
+            android:name=".SmartKarshak"
             android:enabled="true"
             android:exported="true" />
         <service android:name="org.eclipse.paho.android.service.MqttService" />
-        <activity android:name="com.SmartKarshak.com.SmartKarshakClient.About" />
-        <activity android:name="com.SmartKarshak.com.SmartKarshakClient.UserSettings"></activity>
+
     </application>
 
 </manifest>

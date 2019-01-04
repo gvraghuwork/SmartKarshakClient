@@ -9,229 +9,59 @@
     android:background="@drawable/smartkarshlogo4"
     >
 
-    <RadioButton
-        android:id="@+id/radMqtt"
+    <TextView
+        android:id="@+id/txtV_SerialNum"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignParentTop="true"
-        android:layout_marginStart="@dimen/activity_horizontal_margin"
-        android:onClick="radMqtt_OnClick"
-        android:text="MQTT" />
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="57dp"
+        android:text="Not Registered"
+        android:textColor="@color/colorAccent"
+        android:textSize="24sp"
+        android:textStyle="bold|italic" />
 
-    <RadioButton
-        android:id="@+id/radSocket"
+    <EditText
+        android:id="@+id/eTxt_MotorName"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_alignBaseline="@+id/radMqtt"
-        android:layout_alignParentEnd="true"
         android:layout_alignParentTop="true"
-        android:layout_marginEnd="@dimen/activity_horizontal_margin"
-        android:onClick="radSocket_OnClick"
-        android:text="Socket Server" />
-
-    <TextView
-        android:id="@+id/txtVStatPass"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignParentEnd="false"
-        android:layout_alignStart="@+id/radMqtt"
-        android:layout_below="@+id/radMqtt"
-        android:layout_marginTop="@android:dimen/app_icon_size"
-        android:labelFor="@id/etxtStatPass"
-        android:text="Status Password"
-        android:textAlignment="textEnd"
-        android:textColor="#000000"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/txtVConPass"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignEnd="@+id/txtVStatPass"
-        android:layout_alignParentEnd="false"
-        android:layout_below="@id/txtVStatPass"
-        android:layout_marginTop="@dimen/activity_vertical_margin"
-        android:labelFor="@id/etxtConPass"
-        android:text="Control Password"
-        android:textAlignment="textEnd"
-        android:textColor="#000000"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/txtVPrim_Server"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignEnd="@+id/txtVStatPass"
-        android:layout_alignParentEnd="false"
-        android:layout_below="@id/txtVConPass"
-        android:layout_marginTop="@dimen/activity_vertical_margin"
-        android:labelFor="@id/etxtPrim_Server"
-        android:text="Primary Domain"
-        android:textAlignment="textEnd"
-        android:textColor="#000000"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/txtVSec_PortNum"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignEnd="@+id/txtVStatPass"
-        android:layout_alignParentEnd="false"
-        android:layout_below="@id/txtVPrim_Server"
-        android:layout_marginTop="@dimen/activity_vertical_margin"
-        android:labelFor="@id/etxtSec_PortNum"
-        android:text="Secondary Domain"
-        android:textAlignment="textEnd"
-        android:textColor="#000000"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/txtVSerialNo"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignEnd="@+id/txtVStatPass"
-        android:layout_alignParentEnd="false"
-        android:layout_below="@id/txtVSec_PortNum"
-        android:layout_marginTop="@dimen/activity_vertical_margin"
-        android:labelFor="@id/etxtSerialNo"
-        android:text="Serial Number"
-        android:textAlignment="textEnd"
-        android:textColor="#000000"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/txtVUserName"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignEnd="@+id/txtVSerialNo"
-        android:layout_alignParentEnd="false"
-        android:layout_below="@+id/txtVSerialNo"
-        android:layout_marginTop="@dimen/activity_vertical_margin"
-        android:labelFor="@+id/etxtUserName"
-        android:text="User Name"
-        android:textAlignment="textEnd"
-        android:textColor="#000000"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/txtVUserPass"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignEnd="@+id/txtVStatPass"
-        android:layout_alignParentEnd="false"
-        android:layout_below="@id/txtVUserName"
-        android:layout_marginTop="@dimen/activity_vertical_margin"
-        android:labelFor="@+id/etxtUserPass"
-        android:text="User Password"
-        android:textAlignment="textEnd"
-        android:textColor="#000000"
-        android:textStyle="bold" />
-    <EditText
-        android:id="@+id/etxtStatPass"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignBaseline="@+id/txtVStatPass"
-        android:layout_alignParentEnd="true"
-        android:layout_toEndOf="@+id/txtVStatPass"
-        android:inputType="text"
-        android:outlineProvider="bounds"
-        android:paddingLeft="10dp"
-        android:text="1234"
-        android:textAlignment="textStart"
-        android:textColor="#0000ff"
-        android:textStyle="italic" />
-
-    <EditText
-        android:id="@+id/etxtConPass"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignBaseline="@+id/txtVConPass"
-        android:layout_alignParentEnd="true"
-        android:layout_alignParentRight="true"
-        android:layout_toEndOf="@+id/txtVConPass"
-        android:inputType="text"
-        android:paddingLeft="10dp"
-        android:text="12345"
-        android:textAlignment="textStart"
-        android:textColor="#0000ff"
-        android:textStyle="italic" />
-
-    <EditText
-        android:id="@+id/etxtPrim_Server"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignBaseline="@+id/txtVPrim_Server"
-        android:layout_alignParentEnd="true"
-        android:layout_toEndOf="@+id/txtVPrim_Server"
-        android:inputType="text"
-        android:paddingLeft="10dp"
-        android:text="smartkarshak.com"
-        android:textAlignment="textStart"
-        android:textColor="#0000ff"
-        android:textStyle="italic" />
-
-    <EditText
-        android:id="@+id/etxtSec_PortNum"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignBaseline="@+id/txtVSec_PortNum"
-        android:layout_alignParentEnd="true"
-        android:layout_toEndOf="@+id/txtVSec_PortNum"
-        android:inputType="text"
-        android:paddingLeft="10dp"
-        android:text=""
-        android:textAlignment="textStart"
-        android:textColor="#0000ff"
-        android:textStyle="italic" />
-
-    <EditText
-        android:id="@+id/etxtSerialNo"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignBaseline="@+id/txtVSerialNo"
-        android:layout_alignParentEnd="true"
-        android:layout_toEndOf="@+id/txtVSerialNo"
-        android:inputType="text"
-        android:paddingLeft="10dp"
-        android:text=""
-        android:textAlignment="textStart"
-        android:textColor="#0000ff"
-        android:textStyle="italic" />
-    <EditText
-        android:id="@+id/etxtUserName"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignBaseline="@+id/txtVUserName"
-        android:layout_alignParentEnd="true"
-        android:layout_toEndOf="@+id/txtVUserName"
-        android:inputType="text"
-        android:paddingLeft="10dp"
-        android:text=""
-        android:textAlignment="textStart"
-        android:textColor="#0000ff"
-        android:textStyle="italic" />
-    <EditText
-        android:id="@+id/etxtUserPass"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignBaseline="@+id/txtVUserPass"
-        android:layout_alignParentEnd="true"
-        android:layout_toEndOf="@+id/txtVUserPass"
-        android:inputType="text"
-        android:paddingLeft="10dp"
-        android:text=""
-        android:textAlignment="textStart"
-        android:textColor="#0000ff"
-        android:textStyle="italic" />
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="206dp"
+        android:ems="10"
+        android:hint="Enter Your Name of Motor"
+        android:inputType="textPersonName" />
 
     <Button
-        android:id="@+id/btnSave"
+        android:id="@+id/btn_back"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/txtVUserName"
+        android:layout_alignBaseline="@id/btn_Save"
+        android:layout_alignParentLeft="true"
+        android:layout_marginLeft="35dp"
+        android:onClick="btnBack_OnClick"
+        android:text="Back" />
+
+    <Button
+        android:id="@+id/btn_Save"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/eTxt_MotorName"
         android:layout_centerHorizontal="true"
-        android:layout_marginTop="@android:dimen/notification_large_icon_height"
+        android:layout_marginTop="@dimen/activity_vertical_margin"
+        android:layout_marginBottom="1dp"
+        android:enabled="false"
         android:onClick="btnSave_OnClick"
         android:text="Save" />
 
+    <Button
+        android:id="@+id/btn_Scan"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignBaseline="@id/btn_Save"
+        android:layout_alignParentRight="true"
+        android:layout_marginRight="35dp"
+        android:layout_marginBottom="0dp"
+        android:onClick="btnScan_OnClick"
+        android:text="Scan" />
 </RelativeLayout>
