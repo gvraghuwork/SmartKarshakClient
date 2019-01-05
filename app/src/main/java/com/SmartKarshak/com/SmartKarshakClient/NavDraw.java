@@ -27,10 +27,21 @@ public class NavDraw extends AppCompatActivity {
     public int numOfRegMotors = 0;
     SharedPreferences MotorsConfig;
     JSONArray SysConfArray = new JSONArray();
+    Toolbar toolbar;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
+     //   getSupportActionBar().setDisplayShowHomeEnabled(true);
+    //    getSupportActionBar().setLogo(R.mipmap.ic_launcher_foreground);
+    //    getSupportActionBar().setDisplayUseLogoEnabled(true);
+
+    //    CreateDrawerMenu();
+        toolbar = findViewById(R.id.toolbar);
+    }
+    private void StartTest()
+    {
         numOfRegMotors = 0;
         MotorsConfig = getSharedPreferences(getString(R.string.SysConf),Context.MODE_PRIVATE);
         try {
@@ -57,20 +68,17 @@ public class NavDraw extends AppCompatActivity {
             }
 
         }
-
-     //   getSupportActionBar().setDisplayShowHomeEnabled(true);
-    //    getSupportActionBar().setLogo(R.mipmap.ic_launcher_foreground);
-    //    getSupportActionBar().setDisplayUseLogoEnabled(true);
-
-    //    CreateDrawerMenu();
     }
-
+    private void CreateOptionsMenu()
+    {
+        setSupportActionBar(toolbar);
+    }
     private void CreateDrawerMenu()
     {
         int cnt;
         final DrawerLayout drawer = findViewById(R.id.drawer_layout);
-        Toolbar toolbar = findViewById(R.id.toolbar);
-        setSupportActionBar(toolbar);
+
+
         ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(
                 this, drawer, toolbar, R.string.navigation_drawer_open, R.string.navigation_drawer_close);
         drawer.addDrawerListener(toggle);
@@ -138,7 +146,9 @@ public class NavDraw extends AppCompatActivity {
     public void onResume()
     {
         super.onResume();
-        CreateDrawerMenu();
+        StartTest();    //method to test  whether any motor is registered if so go to first motor page
+        CreateOptionsMenu();
+     //   CreateDrawerMenu();
     }
     @Override
     public void onBackPressed() {

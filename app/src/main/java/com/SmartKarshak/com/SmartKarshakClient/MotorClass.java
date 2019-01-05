@@ -11,9 +11,11 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Resources;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.support.design.widget.NavigationView;
+import android.support.v4.content.ContextCompat;
 import android.support.v4.view.GravityCompat;
 import android.support.v4.widget.DrawerLayout;
 import android.support.v7.app.ActionBarDrawerToggle;
@@ -82,10 +84,12 @@ public class MotorClass extends AppCompatActivity implements TaskDelegate {
             MqttSubTopic,MqttPubTopic,DevSerialNum,TCPPortNum;
 
     Integer MqttQoS;
-    Boolean MqttSocket = true,MqttStatusRecvd;
+    //Boolean MqttSocket = true;
+    Boolean MqttStatusRecvd;
 
     MqttAndroidClient SmartKarshakMqttClient;
     JSONObject M_SysConfData = new JSONObject();
+    Toolbar toolbar;
     /*
     public MotorClass(String MotorConf,String UserConf)
     {
@@ -102,6 +106,12 @@ public class MotorClass extends AppCompatActivity implements TaskDelegate {
 
     private void InitActivity()
     {
+        Intent thisactivity = getIntent();
+        Bundle bundle = thisactivity.getExtras();
+        M_SysConf = bundle.getString("M_SysConf");
+        M_UserConf = bundle.getString("M_UserConf");
+        toolbar = findViewById(R.id.toolbar);
+        CreateOptionsMenu();
         CreateDrawerMenu();
         btnRefresh = (Button) findViewById(R.id.btnRefresh);
         imgview_A = (ImageView)findViewById(R.id.imgview_PhA) ;
@@ -112,10 +122,8 @@ public class MotorClass extends AppCompatActivity implements TaskDelegate {
         txtVStatus = (TextView)findViewById(R.id.txtVStatus);
         chkBox_AutoEn = (CheckBox)findViewById(R.id.chkBox_AutoEn);
 
-        Intent thisactivity = getIntent();
-        Bundle bundle = thisactivity.getExtras();
-        M_SysConf = bundle.getString("M_SysConf");
-        M_UserConf = bundle.getString("M_UserConf");
+
+
 /*
         try {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
@@ -146,17 +154,48 @@ public class MotorClass extends AppCompatActivity implements TaskDelegate {
         toolbar.setBackgroundColor(getResources().getColor(colorString));
         */
     }
+    private int findMotorItemNum()
+    {
+        int cnt = 0;
+        MotorsConfig = getSharedPreferences(getString(R.string.SysConf),Context.MODE_PRIVATE);
+        try {
+            SysConfArray = new JSONArray(MotorsConfig.getString(getString(R.string.MotorsInfo),""));
+            numOfRegMotors = SysConfArray.length();
+        }
+        catch (Exception e)
+        {
+          //  numOfRegMotors = 0;
+        }
+        try {
+            M_SysConfData = new JSONObject(M_SysConf);
+            MotorName = M_SysConfData.getString("MotorName");
+        //    txtVMotName.setText(MotorName);
+        }catch (Exception e)
+        {
+            txtVMotName.setText("Some Error in Configuration");
+        }
+        for (cnt = 0; cnt < SysConfArray.length(); cnt++) {
+            try {
+                JSONObject SysConfData = SysConfArray.getJSONObject(cnt);
+                if(SysConfData.getString("MotorName").equals(MotorName))
+                    break;
+            } catch (Exception e) {
+                numOfRegMotors = 0;
+            }
+        }
+        return cnt;
+    }
+    private void CreateOptionsMenu()
+    {
+        setSupportActionBar(toolbar);
+      //  String colorString = String.format("R.color.M%1d_Color",findMotorItemNum());
+
+        toolbar.setBackgroundColor(getResources().getColor(R.color.M0_Color+findMotorItemNum()%10));
+    }
     private void CreateDrawerMenu()
     {
         int cnt;
-        final DrawerLayout drawer = findViewById(R.id.drawer_layout);
-        Toolbar toolbar = findViewById(R.id.toolbar);
-        setSupportActionBar(toolbar);
-        ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(
-                this, drawer, toolbar, R.string.navigation_drawer_open, R.string.navigation_drawer_close);
-        drawer.addDrawerListener(toggle);
-        toggle.syncState();
-        final NavigationView navigationView = findViewById(R.id.nav_view);
+
         MotorsConfig = getSharedPreferences(getString(R.string.SysConf),Context.MODE_PRIVATE);
         try {
             SysConfArray = new JSONArray(MotorsConfig.getString(getString(R.string.MotorsInfo),""));
@@ -166,44 +205,52 @@ public class MotorClass extends AppCompatActivity implements TaskDelegate {
         {
             numOfRegMotors = 0;
         }
-        navigationView.setNavigationItemSelectedListener(new NavigationView.OnNavigationItemSelectedListener() {
-            @Override
-            public boolean onNavigationItemSelected(MenuItem menuItem) {
-                // set item as selected to persist highlight
-                menuItem.setChecked(true);
-                // close drawer when item is tapped
-                drawer.closeDrawers();
-                Intent MotorActivity = new Intent(MotorClass.this, MotorClass.class);
-                Bundle extras = new Bundle();
-                //  int itemnum = menuItem.getItemId();
-                try
-                {
-                    for(int cnt = 0;cnt<SysConfArray.length();cnt++) {
-                        JSONObject jsontemp = new JSONObject(SysConfArray.getString(cnt));
-                        if(menuItem.toString().equals(jsontemp.getString("MotorName"))) {
-                            String M_SysConf = SysConfArray.getString(cnt).toString();
-                            extras.putString("M_SysConf", M_SysConf);
-                            MotorActivity.putExtras(extras);
-                            startActivity(MotorActivity);
-                            MotorActivity.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                            break;
+        if(numOfRegMotors == 0)
+        {
+            Intent startMainAcitivity = new Intent(MotorClass.this,MainActivity.class);
+            startActivity(startMainAcitivity);
+        }
+        if(numOfRegMotors>1) {
+            final DrawerLayout drawer = findViewById(R.id.drawer_layout);
+            ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(
+                    this, drawer, toolbar, R.string.navigation_drawer_open, R.string.navigation_drawer_close);
+            drawer.addDrawerListener(toggle);
+            toggle.syncState();
+            final NavigationView navigationView = findViewById(R.id.nav_view);
+            navigationView.setNavigationItemSelectedListener(new NavigationView.OnNavigationItemSelectedListener() {
+                @Override
+                public boolean onNavigationItemSelected(MenuItem menuItem) {
+                    // set item as selected to persist highlight
+                    menuItem.setChecked(true);
+                    // close drawer when item is tapped
+                    drawer.closeDrawers();
+                    Intent MotorActivity = new Intent(MotorClass.this, MotorClass.class);
+                    Bundle extras = new Bundle();
+                    //  int itemnum = menuItem.getItemId();
+                    try {
+                        for (int cnt = 0; cnt < SysConfArray.length(); cnt++) {
+                            JSONObject jsontemp = new JSONObject(SysConfArray.getString(cnt));
+                            if (menuItem.toString().equals(jsontemp.getString("MotorName"))) {
+                                String M_SysConf = SysConfArray.getString(cnt).toString();
+                                extras.putString("M_SysConf", M_SysConf);
+                                MotorActivity.putExtras(extras);
+                                startActivity(MotorActivity);
+                                MotorActivity.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                                break;
+                            }
                         }
+                    } catch (Exception e) {
+                        Toast.makeText(getApplicationContext(), "Some error in the Registed device", Toast.LENGTH_LONG).show();
                     }
+
+
+                    //menuItem.getItemId();
+                    return true;
                 }
-                catch (Exception e)
-                {
-                    Toast.makeText(getApplicationContext(),"Some error in the Registed device",Toast.LENGTH_LONG).show();
-                }
+            });
+            Menu menu = navigationView.getMenu();
 
-
-                //menuItem.getItemId();
-                return true;
-            }
-        });
-        Menu menu = navigationView.getMenu();
-
-        menu.clear();   //clear previous Menu Items
-        if(numOfRegMotors > 0) {
+            menu.clear();   //clear previous Menu Items
             for (cnt = 0; cnt < SysConfArray.length(); cnt++) {
                 try {
                     JSONObject SysConfData = SysConfArray.getJSONObject(cnt);
@@ -211,7 +258,6 @@ public class MotorClass extends AppCompatActivity implements TaskDelegate {
                 } catch (Exception e) {
                     numOfRegMotors = 0;
                 }
-
             }
         }
     }
@@ -295,8 +341,16 @@ public class MotorClass extends AppCompatActivity implements TaskDelegate {
 
     public void btnRefresh(View view)
     {
-        Client myClient = new Client(MotUrl,portnum,statusReq,this);
-        myClient.execute();
+        try
+        {
+            MqttMessage message = new MqttMessage(statusReq.getBytes("UTF-8"));
+            message.setQos(MqttQoS);
+            SmartKarshakMqttClient.publish(MqttPubTopic,message);
+        }
+        catch (Exception e)
+        {
+            Toast.makeText(getApplicationContext(), "Failed to publish", Toast.LENGTH_SHORT).show();
+        }
         dialog.show();
     }
 
@@ -305,14 +359,34 @@ public class MotorClass extends AppCompatActivity implements TaskDelegate {
         if(swMotor.isChecked())
         {
             dialog.show();
-            Client myClient = new Client(MotUrl,portnum,MotorOn,this);
-            myClient.execute();
+
+                try {
+                    MqttMessage message = new MqttMessage(MotorOn.getBytes("UTF-8"));
+                    message.setQos(MqttQoS);
+                    SmartKarshakMqttClient.publish(MqttPubTopic, message);
+                    MqttStatusRecvd = false;
+                } catch (MqttException e) {
+                    Toast.makeText(getApplicationContext(), "Failed to publish", Toast.LENGTH_SHORT).show();
+                } catch (Exception e){
+
+                }
+
+
         }
         else if(!swMotor.isChecked())
         {
             dialog.show();
-            Client myClient = new Client(MotUrl,portnum,MotorOff,this);
-            myClient.execute();
+            try {
+                MqttMessage message = new MqttMessage(MotorOff.getBytes("UTF-8"));
+                message.setQos(MqttQoS);
+                SmartKarshakMqttClient.publish(MqttPubTopic, message);
+                MqttStatusRecvd = false;
+            } catch (MqttException e) {
+                Toast.makeText(getApplicationContext(), "Failed to publish", Toast.LENGTH_SHORT).show();
+            }
+                catch (Exception e){
+
+                }
         }
     }
 
@@ -335,6 +409,7 @@ public class MotorClass extends AppCompatActivity implements TaskDelegate {
 
     private void appInit()
     {
+        MqttQoS = 1;
         dialog = new ProgressDialog(this);
         dialog.setProgressStyle(ProgressDialog.STYLE_SPINNER);
         dialog.setMessage("Please Wait while connecting....");
@@ -356,6 +431,7 @@ public class MotorClass extends AppCompatActivity implements TaskDelegate {
         {
             Toast.makeText(getApplicationContext(),"Error In Configuration please Register your device again...",Toast.LENGTH_LONG).show();
         }
+        sharedPrefUser = getSharedPreferences(MotorName,Context.MODE_PRIVATE);
         StartMqtt();
         StartApp();
     }
@@ -405,8 +481,7 @@ public class MotorClass extends AppCompatActivity implements TaskDelegate {
             activityTimerTask = new TimerTask() {
                 @Override
                 public void run() {
-                    if(MqttSocket)
-                    {
+
                         try {
                             if(!MqttStatusRecvd) {
                                 runOnUiThread(new Runnable() {
@@ -426,11 +501,6 @@ public class MotorClass extends AppCompatActivity implements TaskDelegate {
                         catch (Exception e) {
 
                         }
-                    }
-                    else {
-                        Client myClient = new Client(MotUrl, portnum, statusReq, taskDelegate);
-                        myClient.execute();
-                    }
                 }
             };
             activityTimer.scheduleAtFixedRate(activityTimerTask, 5000, 10000);
