@@ -25,7 +25,7 @@ public class UserSettings extends AppCompatActivity {
         {
 
         }
-        chkBox_AutoEn = (CheckBox)findViewById(R.id.chkBox_AutoEn);
+        chkBox_AutoEn = findViewById(R.id.chkBox_AutoEn);
         sharedPref = getSharedPreferences("UserConf", Context.MODE_PRIVATE);
 
     }

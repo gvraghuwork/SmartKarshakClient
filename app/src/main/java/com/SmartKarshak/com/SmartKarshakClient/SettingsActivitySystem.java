@@ -11,7 +11,6 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.RadioButton;
 import android.widget.TextView;
 import android.widget.Toast;
 import com.google.zxing.integration.android.IntentIntegrator;
@@ -25,13 +24,13 @@ public class SettingsActivitySystem extends AppCompatActivity {
     TextView txtV_SerialNo;
     Button btnBack,btnSave,btnScan;
     SharedPreferences sharedPref;
-    Boolean MqttSocket;
+
    // String UpdateUrl  = "192.168.1.1";
-    String ddnsuser;
+
     public ProgressDialog dialog = null;
     private IntentIntegrator qrScan;
     JSONObject NewMotorInfo;
-    String MotorInfoStrNew;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -46,7 +45,6 @@ public class SettingsActivitySystem extends AppCompatActivity {
         sharedPref = getSharedPreferences(getString(R.string.SysConf),Context.MODE_PRIVATE);
     //    MqttSocket = sharedPref.getBoolean("MqttSocket",true);
 
-        UpdateScreen();
         /*
         dialog = new ProgressDialog(this);
         dialog.setProgressStyle(ProgressDialog.STYLE_SPINNER);
@@ -180,13 +178,7 @@ public class SettingsActivitySystem extends AppCompatActivity {
             }
         super.onActivityResult(requestCode, resultCode, data);
     }
-    private void UpdateScreen()
-    {
-        //Read Saved values of the Objects
 
-
-
-    }
     private boolean isMyServiceRunning(Class<?> serviceClass) {
         ActivityManager manager = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
         for (ActivityManager.RunningServiceInfo service : manager.getRunningServices(Integer.MAX_VALUE)) {

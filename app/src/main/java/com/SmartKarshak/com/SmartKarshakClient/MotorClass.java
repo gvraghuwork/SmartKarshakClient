@@ -11,11 +11,11 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.res.Resources;
+
 import android.graphics.Color;
 import android.os.Bundle;
 import android.support.design.widget.NavigationView;
-import android.support.v4.content.ContextCompat;
+
 import android.support.v4.view.GravityCompat;
 import android.support.v4.widget.DrawerLayout;
 import android.support.v7.app.ActionBarDrawerToggle;
@@ -42,12 +42,11 @@ import org.eclipse.paho.client.mqttv3.MqttCallbackExtended;
 import org.eclipse.paho.client.mqttv3.MqttConnectOptions;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
-import org.json.JSONObject;
 
 import java.util.Timer;
 import java.util.TimerTask;
 
-public class MotorClass extends AppCompatActivity implements TaskDelegate {
+public class MotorClass extends AppCompatActivity {
 
     String statusReq;// = "{\"ReqType\" : \"Status\",\"StatPass\" : \"1234\" }";
     String MotorOn; // = "{\"ReqType\" : \"Control\",\"ConPass\" : \"12345\" , \"OnOff\":\"On\" }";
@@ -67,7 +66,7 @@ public class MotorClass extends AppCompatActivity implements TaskDelegate {
 
     public ProgressDialog dialog = null;
     SharedPreferences sharedPrefUser;
-    TaskDelegate taskDelegate = this;
+
     Timer activityTimer = new Timer();
 
     TimerTask activityTimerTask;
@@ -113,14 +112,14 @@ public class MotorClass extends AppCompatActivity implements TaskDelegate {
         toolbar = findViewById(R.id.toolbar);
         CreateOptionsMenu();
         CreateDrawerMenu();
-        btnRefresh = (Button) findViewById(R.id.btnRefresh);
-        imgview_A = (ImageView)findViewById(R.id.imgview_PhA) ;
-        imgview_B = (ImageView)findViewById(R.id.imgview_PhB);
-        imgview_C = (ImageView)findViewById(R.id.imgview_PhC);
-        swMotor = (Switch)findViewById(R.id.swMotor);
-        txtVMotName = (TextView)findViewById(R.id.txtVMotName);
-        txtVStatus = (TextView)findViewById(R.id.txtVStatus);
-        chkBox_AutoEn = (CheckBox)findViewById(R.id.chkBox_AutoEn);
+        btnRefresh = findViewById(R.id.btnRefresh);
+        imgview_A = findViewById(R.id.imgview_PhA) ;
+        imgview_B = findViewById(R.id.imgview_PhB);
+        imgview_C = findViewById(R.id.imgview_PhC);
+        swMotor = findViewById(R.id.swMotor);
+        txtVMotName = findViewById(R.id.txtVMotName);
+        txtVStatus = findViewById(R.id.txtVStatus);
+        chkBox_AutoEn = findViewById(R.id.chkBox_AutoEn);
 
 
 
@@ -231,7 +230,7 @@ public class MotorClass extends AppCompatActivity implements TaskDelegate {
                         for (int cnt = 0; cnt < SysConfArray.length(); cnt++) {
                             JSONObject jsontemp = new JSONObject(SysConfArray.getString(cnt));
                             if (menuItem.toString().equals(jsontemp.getString("MotorName"))) {
-                                String M_SysConf = SysConfArray.getString(cnt).toString();
+                                String M_SysConf = SysConfArray.getString(cnt);
                                 extras.putString("M_SysConf", M_SysConf);
                                 MotorActivity.putExtras(extras);
                                 startActivity(MotorActivity);
@@ -264,7 +263,7 @@ public class MotorClass extends AppCompatActivity implements TaskDelegate {
 
     @Override
     public void onBackPressed() {
-        DrawerLayout drawer = (DrawerLayout) findViewById(R.id.drawer_layout);
+        DrawerLayout drawer =  findViewById(R.id.drawer_layout);
         if (drawer.isDrawerOpen(GravityCompat.START)) {
             drawer.closeDrawer(GravityCompat.START);
         } else {
@@ -397,7 +396,7 @@ public class MotorClass extends AppCompatActivity implements TaskDelegate {
         if(chkBox_AutoEn.isChecked())
         {
             UserSettingsEditor.putBoolean("AutoEn",true);
-            UserSettingsEditor.commit();
+            UserSettingsEditor.apply();
             Toast.makeText(getApplicationContext(),"Auto Start Enabled",Toast.LENGTH_LONG).show();
         }
         else
@@ -682,7 +681,7 @@ public class MotorClass extends AppCompatActivity implements TaskDelegate {
         }
         return super.onOptionsItemSelected(item);
     }
-    @Override
+
     public void OnStatusUpdate(String StatusString)
     {
         dialog.cancel();

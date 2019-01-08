@@ -18,8 +18,6 @@ import android.widget.Toast;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.util.Locale;
-
 /**
  * Created by Raghavendra on 2/21/2018.
  */
@@ -122,7 +120,7 @@ public class NavDraw extends AppCompatActivity {
                                 for(int cnt = 0;cnt<SysConfArray.length();cnt++) {
                                     JSONObject jsontemp = new JSONObject(SysConfArray.getString(cnt));
                                     if(menuItem.toString().equals(jsontemp.getString("MotorName"))) {
-                                        String M_SysConf = SysConfArray.getString(cnt).toString();
+                                        String M_SysConf = SysConfArray.getString(cnt);
                                         extras.putString("M_SysConf", M_SysConf);
                                         MotorActivity.putExtras(extras);
                                         startActivity(MotorActivity);

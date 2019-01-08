@@ -52,7 +52,7 @@ public class SmartKarshak extends Service {
         NETWORK_FAIL,
         NETWORK_OK
     }
-    int ArrayLength = 5;
+
     int netfailcnt[],netokcnt[];
     String[] statusReq;// = new String[ArrayLength];
     String[] controlReqOn;// = new String[ArrayLength];
@@ -96,7 +96,7 @@ public class SmartKarshak extends Service {
         @Override
         public void run() {
             try {
-                wakeLock.acquire();
+                wakeLock.acquire(30*1000L /*30 Seconds*/);
                 for (int cnt = 0; cnt < NumOfMotors; cnt++) {
 
                     if (!MqttStatusRecvd[cnt]) {
@@ -198,7 +198,7 @@ public class SmartKarshak extends Service {
     }
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        int mStartMode = 1;
+
 
         MotorsConfig = getSharedPreferences(getString(R.string.SysConf),Context.MODE_PRIVATE);
       //  sharedPrefUser = getSharedPreferences("UserConf",Context.MODE_PRIVATE);
@@ -514,7 +514,7 @@ public class SmartKarshak extends Service {
         Intent smrtKarNotIntent = new Intent(this,MotorClass.class);
 
         try {
-            String M_SysConf = SysConfArray.getString(MotorNum).toString();
+            String M_SysConf = SysConfArray.getString(MotorNum);
             Bundle extras = new Bundle();
             extras.putString("M_SysConf", M_SysConf);
             smrtKarNotIntent.putExtras(extras);
