@@ -315,6 +315,7 @@ public class MotorClass extends AppCompatActivity implements TaskDelegate {
             SmartKarshakMqttClient.close();
             SmartKarshakMqttClient.disconnect();
             SmartKarshakMqttClient.unregisterResources();
+
         }catch (Exception e){
         }
         super.onStop();
@@ -402,7 +403,7 @@ public class MotorClass extends AppCompatActivity implements TaskDelegate {
         else
         {
             UserSettingsEditor.putBoolean("AutoEn",false);
-            UserSettingsEditor.commit();
+            UserSettingsEditor.apply();
             Toast.makeText(getApplicationContext(),"Auto Start Disabled",Toast.LENGTH_LONG).show();
         }
     }
@@ -648,7 +649,8 @@ public class MotorClass extends AppCompatActivity implements TaskDelegate {
                                     SysConfArray.remove(cnt);
                                     SharedPreferences.Editor editor = MotorsConfig.edit();
                                     editor.putString(getString(R.string.MotorsInfo),SysConfArray.toString());
-                                    editor.commit();
+                                    editor.apply();
+                                    RestartService();
                                     Toast.makeText(getApplicationContext(),"Successfully deleted "+MotorName,Toast.LENGTH_LONG).show();
                                     Intent startMainActivity = new Intent(MotorClass.this,MainActivity.class);
                                     startActivity(startMainActivity);
@@ -724,6 +726,19 @@ public class MotorClass extends AppCompatActivity implements TaskDelegate {
             txtVStatus.setBackgroundColor(Color.RED);
             txtVStatus.setText("Network/Password Error...");
         }
+    }
+    private void RestartService()
+    {
+
+        Intent SmartKarsh;
+        SmartKarsh = new Intent(this,SmartKarshak.class);
+        if(!isMyServiceRunning(SmartKarshak.class))
+            startService(SmartKarsh);
+        else {
+            stopService(SmartKarsh);
+            startService(SmartKarsh);
+        }
+
     }
 
 }

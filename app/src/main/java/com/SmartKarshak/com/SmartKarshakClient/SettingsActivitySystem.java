@@ -1,5 +1,6 @@
 package com.SmartKarshak.com.SmartKarshakClient;
 
+import android.app.ActivityManager;
 import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.Intent;
@@ -108,8 +109,9 @@ public class SettingsActivitySystem extends AppCompatActivity {
                     NewMotorInfo.put("MotorName", eTxt_MotorName.getText());
                     MotorsInfo.put(NewMotorInfo);
                     editor.putString(getString(R.string.MotorsInfo), MotorsInfo.toString());
-                    editor.commit();
+                    editor.apply();
                     Toast.makeText(getApplicationContext(), "Settings successfully Saved", Toast.LENGTH_LONG).show();
+                    RestartService();
                     //if new device is registered automatically open the Device Page
                     Intent startactivityMotor = new Intent(SettingsActivitySystem.this,MotorClass.class);
                     Bundle extras = new Bundle();
@@ -128,7 +130,7 @@ public class SettingsActivitySystem extends AppCompatActivity {
                 editor.putString(getString(R.string.SysConf),MotorsInfo.toString());
                 editor.commit();
                 Toast.makeText(getApplicationContext(), "Settings successfully Saved", Toast.LENGTH_LONG).show();
-
+                RestartService();
                 //if new device is registered automatically open the Device Page
                 Intent startactivityMotor = new Intent(SettingsActivitySystem.this,MotorClass.class);
                 Bundle extras = new Bundle();
@@ -185,5 +187,26 @@ public class SettingsActivitySystem extends AppCompatActivity {
 
 
     }
+    private boolean isMyServiceRunning(Class<?> serviceClass) {
+        ActivityManager manager = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+        for (ActivityManager.RunningServiceInfo service : manager.getRunningServices(Integer.MAX_VALUE)) {
+            if (serviceClass.getName().equals(service.service.getClassName())) {
+                return true;
+            }
+        }
+        return false;
+    }
+    private void RestartService()
+    {
 
+        Intent SmartKarsh;
+        SmartKarsh = new Intent(this,SmartKarshak.class);
+        if(!isMyServiceRunning(SmartKarshak.class))
+            startService(SmartKarsh);
+        else {
+            stopService(SmartKarsh);
+            startService(SmartKarsh);
+        }
+
+    }
 }

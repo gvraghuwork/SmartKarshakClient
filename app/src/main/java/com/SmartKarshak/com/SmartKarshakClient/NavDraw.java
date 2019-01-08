@@ -1,5 +1,6 @@
 package com.SmartKarshak.com.SmartKarshakClient;
 
+import android.app.ActivityManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -66,8 +67,21 @@ public class NavDraw extends AppCompatActivity {
             {
 
             }
+            Intent SmartKarsh;
+            SmartKarsh = new Intent(this,SmartKarshak.class);
+            if(!isMyServiceRunning(SmartKarshak.class))
+                startService(SmartKarsh);
 
         }
+    }
+    private boolean isMyServiceRunning(Class<?> serviceClass) {
+        ActivityManager manager = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+        for (ActivityManager.RunningServiceInfo service : manager.getRunningServices(Integer.MAX_VALUE)) {
+            if (serviceClass.getName().equals(service.service.getClassName())) {
+                return true;
+            }
+        }
+        return false;
     }
     private void CreateOptionsMenu()
     {
@@ -193,4 +207,5 @@ public class NavDraw extends AppCompatActivity {
         Intent MotorActivity = new Intent(this,MotorClass.class);
         startActivity(MotorActivity);
     }
+
 }

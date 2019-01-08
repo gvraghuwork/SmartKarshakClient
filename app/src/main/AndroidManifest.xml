@@ -7,6 +7,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 
     <application
         android:allowBackup="true"
@@ -32,6 +33,7 @@
         <activity android:name=".About" />
         <activity android:name=".UserSettings"/>
         <activity android:name=".MotorClass"/>
+        <activity android:name=".NavDraw"/>
         <service
             android:name=".SmartKarshak"
             android:enabled="true"
